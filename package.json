@@ -1,0 +1,20 @@
+{
+  "name": "ddai-playwright-api",
+  "version": "1.0.0",
+  "description": "Framework de pruebas de API con Playwright + TypeScript · QA Lab DDAI",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "test:dev": "ENVIRONMENT=dev playwright test",
+    "test:test": "ENVIRONMENT=test playwright test",
+    "test:list": "playwright test --list",
+    "report": "playwright show-report",
+    "push:results": "node scripts/push-results.mjs --slug playwright-api --name \"Playwright API\" --file results.json --playwright"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.45.0",
+    "@types/node": "^20.14.0",
+    "typescript": "^5.5.4",
+    "dotenv": "^16.4.5"
+  }
+}

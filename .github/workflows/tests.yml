@@ -1,0 +1,46 @@
+name: API Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 7 * * *" # corrida diaria 07:00 UTC
+
+jobs:
+  api-tests:
+    runs-on: ubuntu-latest
+    env:
+      # Si configuras estos secrets en el repo, los resultados se empujan a la consola.
+      QA_CONSOLE_URL: ${{ secrets.QA_CONSOLE_URL }}
+      QA_INGEST_TOKEN: ${{ secrets.QA_INGEST_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci || npm install
+
+      - name: Ejecutar pruebas de API
+        env:
+          ENVIRONMENT: dev
+          AUTH_STRATEGY: login
+        run: npx playwright test
+        # las pruebas son de API: no hace falta instalar navegadores
+
+      - name: Empujar resultados a la QA Console
+        if: always() && env.QA_CONSOLE_URL != ''
+        run: npm run push:results
+
+      - name: Publicar reporte HTML como artefacto
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
